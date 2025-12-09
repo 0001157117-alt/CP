@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Página de Cadastro de Usuários</title>
+    <style>
+       /* Coloque este código dentro da tag <style> do HTML */
+body {
+    font-family: Arial, sans-serif;
+    background-color: #f4f4f4;
+    padding: 20px;
+}
+.container {
+    max-width: 600px;
+    margin: 0 auto;
+    background: #fff;
+    padding: 30px;
+    border-radius: 8px;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+}
+.form-group {
+    margin-bottom: 15px;
+}
+label {
+    display: block;
+    margin-bottom: 5px;
+    font-weight: bold;
+}
+input[type="text"],
+input[type="email"],
+input[type="password"] {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    box-sizing: border-box;
+}
+button {
+    padding: 10px 15px;
+    background-color: #007bff;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    margin-top: 10px;
+}
+button:hover {
+    background-color: #0056b3;
+}
+.erro-mensagem {
+    color: red;
+    margin-top: 10px;
+    font-weight: bold;
+}
+#lista-cadastros {
+    list-style: none;
+    padding: 0;
+}
+#lista-cadastros li {
+    background: #e9e9e9;
+    padding: 10px;
+    border-radius: 4px;
+    margin-bottom: 8px;
+    border-left: 5px solid #007bff;
+}
+.lista-actions {
+    margin-bottom: 15px;
+}
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Cadastro de Usuários</h1>
+
+        <form id="cadastro-form">
+            <div class="form-group">
+                <label for="nome">Nome</label>
+                <input type="text" id="nome" placeholder="Nome" required>
+            </div>
+            <div class="form-group">
+                <label for="email">Email</label>
+                <input type="email" id="email" placeholder="Email" required>
+            </div>
+            <div class="form-group">
+                <label for="senha">Senha</label>
+                <input type="password" id="senha" placeholder="Senha" required>
+            </div>
+            
+            <p id="mensagem-erro" class="erro-mensagem"></p>
+
+            <button type="submit">Enviar</button>
+        </form>
+
+        ---
+
+        <h2>Lista de Cadastros</h2>
+        <div class="lista-actions">
+            <button id="btn-limpar">Limpar Lista</button>
+        </div>
+
+        <ul id="lista-cadastros">
+            </ul>
+    </div>
+
+    <script>
+        // Coloque este código dentro da tag <script> do HTML
+
+document.addEventListener('DOMContentLoaded', () => {
+    const form = document.getElementById('cadastro-form');
+    const listaCadastros = document.getElementById('lista-cadastros');
+    const btnLimpar = document.getElementById('btn-limpar');
+    const mensagemErro = document.getElementById('mensagem-erro');
+    
+    // Armazena os cadastros, crucial para o Teste 4 (Duplicidade)
+    let cadastros = []; 
+
+    // Função que renderiza a lista no HTML
+    function renderizarLista() {
+        listaCadastros.innerHTML = ''; // Limpa o conteúdo atual
+        
+        cadastros.forEach(usuario => {
+            const li = document.createElement('li');
+            // Nota: Não exibimos a senha por segurança
+            li.textContent = `Nome: ${usuario.nome}, Email: ${usuario.email}`; 
+            listaCadastros.appendChild(li);
+        });
+    }
+
+    // Lida com o envio do formulário
+    form.addEventListener('submit', (e) => {
+        e.preventDefault(); // Impede o recarregamento da página
+
+        // Reset da mensagem de erro
+        mensagemErro.textContent = ''; 
+
+        const nome = document.getElementById('nome').value.trim();
+        const email = document.getElementById('email').value.trim();
+        const senha = document.getElementById('senha').value.trim();
+
+        // 1. Validação de campos obrigatórios (Teste 2)
+        if (!nome || !email || !senha) {
+            // Este caso é parcialmente coberto pelo "required" no HTML, 
+            // mas é bom ter uma validação JS para mensagens personalizadas.
+            mensagemErro.textContent = 'Erro: Todos os campos são obrigatórios.';
+            return;
+        }
+
+        // 2. Validação de duplicidade (Teste 4)
+        const emailDuplicado = cadastros.some(user => user.email === email);
+        if (emailDuplicado) {
+            mensagemErro.textContent = 'Erro: Email já cadastrado.';
+            return;
+        }
+        
+        // 3. Cadastro Bem-Sucedido (Teste 3)
+        const novoUsuario = { nome, email, senha };
+        cadastros.push(novoUsuario);
+        
+        // Limpar o formulário
+        form.reset(); 
+
+        // Atualizar a lista (Verificação do Teste 3)
+        renderizarLista();
+    });
+
+    // Lida com a limpeza da lista (Teste 5)
+    btnLimpar.addEventListener('click', () => {
+        cadastros = []; // Zera o array de cadastros
+        renderizarLista(); // Atualiza o HTML
+        mensagemErro.textContent = 'Lista de cadastros limpa.';
+    });
+
+    // Inicializa a lista (garante que esteja vazia ao carregar)
+    renderizarLista(); 
+});
+    </script>
+</body>
+</html>
